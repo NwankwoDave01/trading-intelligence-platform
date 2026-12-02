@@ -108,6 +108,39 @@ Interactive documentation is available at:
 - **Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 - **ReDoc**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
 
+## Market Analysis Workspace
+
+The frontend's **Market Analysis** route (`/market-analysis`) combines live public market data with backend technical analysis and market structure:
+
+- Interactive OHLCV candlesticks with volume, crosshair, zoom, scrolling, and responsive chart sizing.
+- Shared pair and timeframe selection, synchronized with the application market context.
+- Optional SMA 20/50, EMA 20/50, and Bollinger Band price overlays, plus separate RSI 14 and MACD (line, signal, histogram) panes.
+- Confirmed swing and break markers, separately styled unconfirmed potential breaks, and support/resistance zones. Markers and zones begin at their API availability time to avoid presenting later information as historically known.
+- A market-intelligence sidebar for ticker statistics, structural trend and events, zones, and the latest backend indicator values. Missing API values remain unavailable rather than being inferred.
+- Loading, empty, and retryable API error states. The workspace only reads public market data; it does not place live exchange orders.
+
+The workspace uses the existing provider, ticker, candles, indicators, and market-structure APIs. Provider metadata exposes supported timeframes and limits, but does not currently expose a supported-symbol catalog; the pair selector therefore uses the application's existing watchlist, and unsupported pairs are reported by the provider API.
+
+### Frontend Setup
+
+Start the backend on `127.0.0.1:8000`, then, from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite serves the frontend on `http://localhost:5173` and proxies `/api` and `/health` to the backend. For a separate backend host, set `VITE_API_BASE_URL` to its base URL before starting or building the frontend.
+
+Frontend checks:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
 ---
 
 ## API Endpoints

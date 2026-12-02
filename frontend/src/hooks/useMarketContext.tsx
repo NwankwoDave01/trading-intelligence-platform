@@ -7,6 +7,7 @@ interface MarketContextValue {
   provider: ProviderMetadata | undefined;
   providerLoading: boolean;
   providerError: Error | null;
+  retryProvider: () => void;
   symbol: string;
   setSymbol: (symbol: string) => void;
   timeframe: string;
@@ -23,6 +24,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     data: provider,
     isLoading: providerLoading,
     error: providerError,
+    refetch: refetchProvider,
   } = useQuery({
     queryKey: ["provider"],
     queryFn: tradingApi.getProvider,
@@ -54,6 +56,9 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     provider,
     providerLoading,
     providerError: providerError as Error | null,
+    retryProvider: () => {
+      void refetchProvider();
+    },
     symbol: resolvedSymbol,
     setSymbol: (next) => setSymbol(next.trim().toUpperCase()),
     timeframe,
