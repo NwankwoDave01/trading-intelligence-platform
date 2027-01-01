@@ -109,3 +109,13 @@ class MT5LiveMarketData(BaseMarketDataProvider):
         return {"exchange": self.name, "symbol": self.validate_symbol(symbol), "timestamp": stamp, "last_price": tick.bid,
                 "bid": tick.bid, "ask": tick.ask, "high_24h": max(c["high"] for c in day), "low_24h": min(c["low"] for c in day),
                 "volume_24h": sum(c["volume"] for c in day), "price_change_percentage": (tick.bid / day[0]["open"] - 1) * 100}
+
+    def get_contract(self, symbol: Optional[str], pip: float) -> Dict[str, Any]:
+        """Your broker's real lot rules, plus the account balance. Read-only."""
+        with self._lock:
+            mt5 = self._terminal()
+            info, account = mt5.symbol_info(self._broker_name(mt5, symbol)), mt5.account_info()
+        if info is None or account is None or info.trade_tick_size <= 0 or info.trade_tick_value <= 0 or info.volume_step <= 0:
+            raise ProviderUnavailableError("MT5 did not return lot details for this symbol.", exchange=self.name)
+        return {"pip_value": info.trade_tick_value / info.trade_tick_size * pip, "volume_min": info.volume_min, "volume_step": info.volume_step,
+                "volume_max": info.volume_max, "currency": account.currency, "balance": account.balance, "source": "mt5"}

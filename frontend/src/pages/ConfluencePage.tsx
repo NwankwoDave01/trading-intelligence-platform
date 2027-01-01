@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Minus, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ErrorState, SectionHeader, SkeletonBlock, StatusBadge, Surface } from "@/components/ui/Primitives";
 import { useMarketContext } from "@/hooks/useMarketContext";
 import { ApiRequestError } from "@/lib/api-client";
@@ -187,6 +188,7 @@ export function ConfluencePage() {
             <p>At 1:{data.reward} you need to win <b className="text-[#F1F3F5]">{percent(data.break_even_win_rate)}</b> to break even{data.cost_in_r === null ? " before costs" : " after spread"}.</p>
             {list.base_rate !== null && <p className="mt-1">Entering a {active} at this hour with no setup reached target first <b className="text-[#F1F3F5]">{percent(list.base_rate)}</b> of the time within {data.horizon_hours} hours. The rest hit the stop or were still open.</p>}
           </div>
+          <Link to={`/risk-management?stop=${data.stop_pips}`} className="mt-3 inline-block text-sm text-[#A99EFF] hover:underline">Work out lot size for this stop</Link>
           <form className="mt-4 flex gap-2" onSubmit={(e) => {
             e.preventDefault();
             save.mutate({ symbol: data.symbol, side: active, price: data.price, stop_pips: data.stop_pips, note, items: Object.fromEntries(list.items.map((i) => [i.key, i.status])) });

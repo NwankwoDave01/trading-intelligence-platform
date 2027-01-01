@@ -51,3 +51,9 @@ def summary() -> dict[str, Any]:
                       "enough": min(len(yes), len(no)) >= 30})
     return {"setups": setups[:50], "completed": len(done), "average_r": mean(done),
             "win_rate": sum(s["result_r"] > 0 for s in done) / len(done) if done else None, "by_confluence": stats}
+
+
+def results() -> list[float]:
+    """Every finished trade in R, oldest first."""
+    with closing(_connect()) as db:
+        return [r["result_r"] for r in db.execute("SELECT result_r FROM setups WHERE result_r IS NOT NULL ORDER BY id")]

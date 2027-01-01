@@ -454,3 +454,7 @@ On Windows, open MetaTrader 5, log in, then run `powershell -ExecutionPolicy Byp
 - **Journal**: saves the checklist at entry and compares results with and without each confluence.
 
 `MARKET_DATA_PROVIDER=mt5-live` reads a running terminal and never sends orders. `mt5` reads CSV exports instead (`EURUSD_H1.csv`, `EURUSD_M15.csv`, optional `EURUSD_M3.csv`). Broker time is detected from the live tick; set `MT5_UTC_OFFSET_HOURS` as a fallback for weekends. One offset is used for all history, so older candles across a daylight-saving change are an hour out. Order blocks, engulfing candles and news are not detected.
+
+## Risk Planner
+
+`/risk-management` gives the lot size for a stop, and simulates 10,000 months to show what a 1-in-20 bad month costs at each risk level. With MT5 connected it uses your broker's lot rules and account balance (read-only). It uses your typed win rate until the journal has 30 finished trades, then your own results. Trades are treated as independent, so several open trades on related pairs are riskier than shown.
