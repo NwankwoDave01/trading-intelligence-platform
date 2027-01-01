@@ -19,6 +19,7 @@ import type {
 } from "@/types/api";
 
 import type { ConfluenceResponse, ItemStatus, JournalResponse, Setup, Side } from "@/types/confluence";
+import type { RiskPlanResponse } from "@/types/risk";
 
 function buildQuery(params: Record<string, string | number | undefined | null>): string {
   const search = new URLSearchParams();
@@ -34,6 +35,9 @@ function buildQuery(params: Record<string, string | number | undefined | null>):
 export const tradingApi = {
   getConfluence: (params: { symbol?: string; stop_pips?: number }) =>
     apiRequest<ConfluenceResponse>(`/api/v1/confluence${buildQuery(params)}`),
+
+  getRiskPlan: (params: { symbol?: string; balance?: number; risk_percent: number; stop_pips: number; win_rate: number; trades: number; reward: number; cost_pips: number; max_month_loss: number }) =>
+    apiRequest<RiskPlanResponse>(`/api/v1/risk/plan${buildQuery(params)}`),
 
   getJournal: () => apiRequest<JournalResponse>("/api/v1/journal"),
 
