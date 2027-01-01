@@ -18,6 +18,8 @@ import type {
   TickerResponse,
 } from "@/types/api";
 
+import type { ConfluenceResponse, ItemStatus, JournalResponse, Setup, Side } from "@/types/confluence";
+
 function buildQuery(params: Record<string, string | number | undefined | null>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -30,6 +32,17 @@ function buildQuery(params: Record<string, string | number | undefined | null>):
 }
 
 export const tradingApi = {
+  getConfluence: (params: { symbol?: string; stop_pips?: number }) =>
+    apiRequest<ConfluenceResponse>(`/api/v1/confluence${buildQuery(params)}`),
+
+  getJournal: () => apiRequest<JournalResponse>("/api/v1/journal"),
+
+  addSetup: (payload: { symbol: string; side: Side; price: number; stop_pips: number; note: string; items: Record<string, ItemStatus> }) =>
+    apiRequest<Setup>("/api/v1/journal", { method: "POST", body: JSON.stringify(payload) }),
+
+  setSetupResult: (id: number, result_r: number) =>
+    apiRequest<Setup>(`/api/v1/journal/${id}/result`, { method: "POST", body: JSON.stringify({ result_r }) }),
+
   getHealth: () => apiRequest<HealthResponse>("/health"),
 
   getProvider: () => apiRequest<ProviderMetadata>("/api/v1/market/provider"),

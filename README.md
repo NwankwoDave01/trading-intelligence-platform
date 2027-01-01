@@ -441,3 +441,16 @@ python -m backend.app.research.confluence_test --symbol EUR/USD --timeframe 1h -
 It trades the platform's signals (next-open entry, 1.5 ATR stop, 2R target, costs included), then compares the trades each filter keeps with those it rejects against random filters of the same size, corrected for how many were tried. The last 30% of data stays sealed until `--holdout`.
 
 On MT5 data the signal engine treats a zone as "near" within 0.5 ATR instead of 1% of price. The 1% rule is 100+ pips on EUR/USD and blocked almost every signal. Crypto providers are unchanged.
+
+---
+
+## Confluence Dashboard
+
+On Windows, open MetaTrader 5, log in, then run `powershell -ExecutionPolicy Bypass -File start.ps1` and open `http://localhost:5173/confluence`.
+
+- **Checklist** for buys and sells: 1H bias, 15M break, volume on the break, 3M trigger, pullback location, session, room to target. The count is not a probability.
+- **Levels** with base rates: how often price covered that distance within 4 hours, from the same time of day, in past data.
+- **If/then plan** built from the last 15M swing high and low.
+- **Journal**: saves the checklist at entry and compares results with and without each confluence.
+
+`MARKET_DATA_PROVIDER=mt5-live` reads a running terminal and never sends orders. `mt5` reads CSV exports instead (`EURUSD_H1.csv`, `EURUSD_M15.csv`, optional `EURUSD_M3.csv`). Broker time is detected from the live tick; set `MT5_UTC_OFFSET_HOURS` as a fallback for weekends. One offset is used for all history, so older candles across a daylight-saving change are an hour out. Order blocks, engulfing candles and news are not detected.

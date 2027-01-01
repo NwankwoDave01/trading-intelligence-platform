@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     VERSION: str = "0.2.0"
 
-    # Active market data provider: 'kraken' (default), 'binance' or 'mt5'
+    # Active market data provider: 'kraken' (default), 'binance', 'mt5' (CSV files) or 'mt5-live'
     DEFAULT_PROVIDER: str = Field(default="kraken", alias="DEFAULT_PROVIDER")
     MARKET_DATA_PROVIDER: Optional[str] = Field(default=None, alias="MARKET_DATA_PROVIDER")
     EXCHANGE_TIMEOUT_MS: int = 15000

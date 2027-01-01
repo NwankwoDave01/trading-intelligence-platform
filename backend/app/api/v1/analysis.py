@@ -263,7 +263,7 @@ def get_volume_analysis(
     except (KeyError, TypeError, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
     return {"exchange": provider.name, "symbol": target, "timeframe": timeframe,
-            "volume_type": "tick" if provider.name == "MT5" else "traded", "delta_type": "estimated_from_candles", **result}
+            "volume_type": "tick" if provider.name.startswith("MT5") else "traded", "delta_type": "estimated_from_candles", **result}
 
 
 @router.get("/order-flow", summary="True delta and CVD from recent trades")
