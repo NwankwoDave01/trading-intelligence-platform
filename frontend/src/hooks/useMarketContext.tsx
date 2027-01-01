@@ -7,6 +7,7 @@ interface MarketContextValue {
   provider: ProviderMetadata | undefined;
   providerLoading: boolean;
   providerError: Error | null;
+  retryProvider: () => void;
   symbol: string;
   setSymbol: (symbol: string) => void;
   timeframe: string;
@@ -23,6 +24,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     data: provider,
     isLoading: providerLoading,
     error: providerError,
+    refetch: refetchProvider,
   } = useQuery({
     queryKey: ["provider"],
     queryFn: tradingApi.getProvider,
@@ -45,15 +47,21 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
   const resolvedSymbol = symbol || provider?.default_symbol || "BTC/USD";
 
   const watchlist = useMemo(() => {
+    if (provider?.exchange.startsWith("MT5")) {
+      return [...new Set([resolvedSymbol, "EUR/USD", "GBP/USD", "USD/JPY", "XAU/USD"])];
+    }
     const quote = resolvedSymbol.includes("/") ? resolvedSymbol.split("/")[1] : "USD";
     const basePairs = [`BTC/${quote}`, `ETH/${quote}`, `SOL/${quote}`, `AVAX/${quote}`];
     return basePairs.includes(resolvedSymbol) ? basePairs : [resolvedSymbol, ...basePairs.slice(0, 3)];
-  }, [resolvedSymbol]);
+  }, [resolvedSymbol, provider?.exchange]);
 
   const value: MarketContextValue = {
     provider,
     providerLoading,
     providerError: providerError as Error | null,
+    retryProvider: () => {
+      void refetchProvider();
+    },
     symbol: resolvedSymbol,
     setSymbol: (next) => setSymbol(next.trim().toUpperCase()),
     timeframe,

@@ -19,7 +19,7 @@ from backend.app.data.providers.exceptions import (
     ProviderError, ProviderInvalidParameterError, ProviderSymbolNotFoundError,
 )
 
-TIMEFRAMES = {"1m": "M1", "5m": "M5", "15m": "M15", "30m": "M30", "1h": "H1", "4h": "H4", "1d": "D1"}
+TIMEFRAMES = {"1m": "M1", "3m": "M3", "5m": "M5", "15m": "M15", "30m": "M30", "1h": "H1", "4h": "H4", "1d": "D1"}
 
 
 def parse_mt5_csv(raw: bytes, utc_offset_hours: float = 0) -> List[Dict[str, Any]]:
@@ -80,6 +80,9 @@ class MT5CsvMarketData(BaseMarketDataProvider):
             return parse_mt5_csv(max(files, key=lambda p: p.stat().st_mtime).read_bytes(), self.utc_offset_hours)
         except (OSError, ValueError) as exc:
             raise ProviderError(f"Could not read the MT5 export: {exc}", exchange=self.name) from exc
+
+    def get_history(self, symbol: Optional[str] = None, timeframe: str = "1h", count: int = 25_000) -> List[Dict[str, Any]]:
+        return self.load_all(symbol, timeframe)[-count:]
 
     def get_candles(self, symbol: Optional[str] = None, timeframe: str = "1h", limit: int = 100) -> List[Dict[str, Any]]:
         return self.load_all(symbol, timeframe)[-self.validate_limit(limit):]

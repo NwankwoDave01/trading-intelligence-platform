@@ -10,12 +10,14 @@ from backend.app.data.providers.base import BaseMarketDataProvider
 from backend.app.data.providers.binance import BinanceMarketData
 from backend.app.data.providers.kraken import KrakenMarketData
 from backend.app.data.providers.mt5_csv import MT5CsvMarketData
+from backend.app.data.providers.mt5_live import MT5LiveMarketData
 from backend.app.data.providers.exceptions import ProviderInvalidParameterError
 
 PROVIDER_REGISTRY: Dict[str, Type[BaseMarketDataProvider]] = {
     "kraken": KrakenMarketData,
     "binance": BinanceMarketData,
     "mt5": MT5CsvMarketData,
+    "mt5-live": MT5LiveMarketData,
 }
 
 _PROVIDER_INSTANCES: Dict[str, BaseMarketDataProvider] = {}

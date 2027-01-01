@@ -108,6 +108,39 @@ Interactive documentation is available at:
 - **Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 - **ReDoc**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
 
+## Market Analysis Workspace
+
+The frontend's **Market Analysis** route (`/market-analysis`) combines live public market data with backend technical analysis and market structure:
+
+- Interactive OHLCV candlesticks with volume, crosshair, zoom, scrolling, and responsive chart sizing.
+- Shared pair and timeframe selection, synchronized with the application market context.
+- Optional SMA 20/50, EMA 20/50, and Bollinger Band price overlays, plus separate RSI 14 and MACD (line, signal, histogram) panes.
+- Confirmed swing and break markers, separately styled unconfirmed potential breaks, and support/resistance zones. Markers and zones begin at their API availability time to avoid presenting later information as historically known.
+- A market-intelligence sidebar for ticker statistics, structural trend and events, zones, and the latest backend indicator values. Missing API values remain unavailable rather than being inferred.
+- Loading, empty, and retryable API error states. The workspace only reads public market data; it does not place live exchange orders.
+
+The workspace uses the existing provider, ticker, candles, indicators, and market-structure APIs. Provider metadata exposes supported timeframes and limits, but does not currently expose a supported-symbol catalog; the pair selector therefore uses the application's existing watchlist, and unsupported pairs are reported by the provider API.
+
+### Frontend Setup
+
+Start the backend on `127.0.0.1:8000`, then, from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite serves the frontend on `http://localhost:5173` and proxies `/api` and `/health` to the backend. For a separate backend host, set `VITE_API_BASE_URL` to its base URL before starting or building the frontend.
+
+Frontend checks:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
 ---
 
 ## API Endpoints
@@ -408,3 +441,16 @@ python -m backend.app.research.confluence_test --symbol EUR/USD --timeframe 1h -
 It trades the platform's signals (next-open entry, 1.5 ATR stop, 2R target, costs included), then compares the trades each filter keeps with those it rejects against random filters of the same size, corrected for how many were tried. The last 30% of data stays sealed until `--holdout`.
 
 On MT5 data the signal engine treats a zone as "near" within 0.5 ATR instead of 1% of price. The 1% rule is 100+ pips on EUR/USD and blocked almost every signal. Crypto providers are unchanged.
+
+---
+
+## Confluence Dashboard
+
+On Windows, open MetaTrader 5, log in, then run `powershell -ExecutionPolicy Bypass -File start.ps1` and open `http://localhost:5173/confluence`.
+
+- **Checklist** for buys and sells: 1H bias, 15M break, volume on the break, 3M trigger, pullback location, session, room to target. The count is not a probability.
+- **Levels** with base rates: how often price covered that distance within 4 hours, from the same time of day, in past data.
+- **If/then plan** built from the last 15M swing high and low.
+- **Journal**: saves the checklist at entry and compares results with and without each confluence.
+
+`MARKET_DATA_PROVIDER=mt5-live` reads a running terminal and never sends orders. `mt5` reads CSV exports instead (`EURUSD_H1.csv`, `EURUSD_M15.csv`, optional `EURUSD_M3.csv`). Broker time is detected from the live tick; set `MT5_UTC_OFFSET_HOURS` as a fallback for weekends. One offset is used for all history, so older candles across a daylight-saving change are an hour out. Order blocks, engulfing candles and news are not detected.

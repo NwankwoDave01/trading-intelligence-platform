@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { MarketProvider } from "@/hooks/useMarketContext";
+import { ConfluencePage } from "@/pages/ConfluencePage";
 import { MarketAnalysisPage } from "@/pages/MarketAnalysisPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { OverviewPage } from "@/pages/OverviewPage";
@@ -29,6 +30,7 @@ createRoot(rootElement).render(
             <Route element={<AppShell />}>
               <Route index element={<Navigate to="/overview" replace />} />
               <Route path="overview" element={<OverviewPage />} />
+              <Route path="confluence" element={<ConfluencePage />} />
               <Route path="market-analysis" element={<MarketAnalysisPage />} />
               <Route path="signal-intelligence" element={<SignalIntelligencePage />} />
               <Route path="risk-management" element={<RiskManagementPage />} />
