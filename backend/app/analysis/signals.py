@@ -14,7 +14,11 @@ MIN_HISTORY = 50
 EVENT_RECENCY_BARS = 12
 
 
-def generate_signal(*, symbol: str, timeframe: str, candles: list[dict[str, Any]], indicators: dict[str, Any], structure: dict[str, Any], generated_at: int) -> dict[str, Any]:
+def generate_signal(*, symbol: str, timeframe: str, candles: list[dict[str, Any]], indicators: dict[str, Any], structure: dict[str, Any], generated_at: int, zone_atr_multiple: float | None = None) -> dict[str, Any]:
+    """``zone_atr_multiple`` measures "near a zone" in ATRs instead of 1% of price.
+
+    1% suits crypto but is 100+ pips on EUR/USD, which vetoes almost every signal.
+    """
     if len(candles) < MIN_HISTORY:
         return _wait(symbol, timeframe, candles, indicators, structure, generated_at, ["INSUFFICIENT_HISTORY"], 0)
     duration_ms = timeframe_to_milliseconds(timeframe)
@@ -47,7 +51,7 @@ def generate_signal(*, symbol: str, timeframe: str, candles: list[dict[str, Any]
     macd_up = macd["line"] > macd["signal"] and macd["histogram"] > 0
     macd_down = macd["line"] < macd["signal"] and macd["histogram"] < 0
     components["macd"] = direction * WEIGHTS["macd"] if (macd_up if direction > 0 else macd_down) else -direction * WEIGHTS["macd"]
-    reasons.append("MACD_CONFIRMS" if components["macd"] > 0 else "MACD_CONFLICT")
+    reasons.append("MACD_CONFIRMS" if components["macd"] * direction > 0 else "MACD_CONFLICT")
     rsi = latest["rsi_14"]
     rsi_supports = (direction > 0 and 50 <= rsi < 70) or (direction < 0 and 30 < rsi <= 50)
     rsi_extreme = (direction > 0 and rsi >= 70) or (direction < 0 and rsi <= 30)
@@ -64,9 +68,11 @@ def generate_signal(*, symbol: str, timeframe: str, candles: list[dict[str, Any]
     opposing_zone = "resistance" if direction > 0 else "support"
     favorable_zone = "support" if direction > 0 else "resistance"
     zone_context = 0
+    atr_value = latest.get("atr_14")
+    near = zone_atr_multiple * atr_value if zone_atr_multiple is not None and atr_value is not None else 0.01 * close
     for zone in structure["zones"]:
         distance = max(0.0, zone["lower_bound"] - close, close - zone["upper_bound"])
-        if distance / close <= 0.01:
+        if distance <= near:
             if zone["zone_type"] == opposing_zone: zone_context = -direction * WEIGHTS["zone_context"]
             elif zone["zone_type"] == favorable_zone and zone_context == 0: zone_context = direction * WEIGHTS["zone_context"]
     components["zone_context"] = zone_context

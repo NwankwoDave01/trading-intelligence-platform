@@ -388,3 +388,23 @@ Example paper account request:
 ```json
 {"starting_balance": "10000", "quote_currency": "USD", "risk_percent": "1"}
 ```
+
+
+---
+
+## Volume, Order Flow and Forex Data
+
+**Forex via MetaTrader 5.** Export bars (View > Symbols > Bars > Export) as `EURUSD_H1.csv` into `data/mt5/`, then set `MARKET_DATA_PROVIDER=mt5`. Set `MT5_UTC_OFFSET_HOURS` to your broker's server time minus UTC (often 2 or 3; one fixed value, so bars on the other side of a daylight-saving change are an hour out). Volume is broker tick volume. This reads files; it is not a live feed.
+
+- `GET /api/v1/analysis/volume`: volume profile (POC, 70% value area), UTC-session VWAP, relative volume against the same time of day, and delta **estimated** from candle closes. Works on every provider.
+- `GET /api/v1/analysis/order-flow`: true delta and CVD from up to 1000 recent trades. Kraken and Binance only; spot forex has no public trade tape.
+
+Neither feeds the signal score. A confluence should pass this test first:
+
+```bash
+python -m backend.app.research.confluence_test --symbol EUR/USD --timeframe 1h --cost-pips 1.2
+```
+
+It trades the platform's signals (next-open entry, 1.5 ATR stop, 2R target, costs included), then compares the trades each filter keeps with those it rejects against random filters of the same size, corrected for how many were tried. The last 30% of data stays sealed until `--holdout`.
+
+On MT5 data the signal engine treats a zone as "near" within 0.5 ATR instead of 1% of price. The 1% rule is 100+ pips on EUR/USD and blocked almost every signal. Crypto providers are unchanged.

@@ -34,7 +34,7 @@ def signal(symbol: Optional[str] = None, timeframe: str = "1h", limit: int = Que
         else:
             indicators = calculate_indicators(candles)
             structure = calculate_market_structure(candles, timeframe=timeframe)
-        result = generate_signal(symbol=target, timeframe=timeframe, candles=candles, indicators=indicators, structure=structure, generated_at=now)
+        result = generate_signal(symbol=target, timeframe=timeframe, candles=candles, indicators=indicators, structure=structure, generated_at=now, zone_atr_multiple=getattr(provider, "zone_atr_multiple", None))
         return SignalResponse(**result)
     except HTTPException: raise
     except Exception as exc:

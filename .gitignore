@@ -237,3 +237,6 @@ frontend/.env.*
 
 # TypeScript build information
 *.tsbuildinfo
+
+# MetaTrader exports
+data/mt5/
