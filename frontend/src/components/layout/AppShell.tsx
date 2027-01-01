@@ -4,7 +4,9 @@ import {
   Activity,
   BookOpen,
   CandlestickChart,
+  Compass,
   Crosshair,
+  Layers,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
@@ -21,12 +23,14 @@ import { useMarketContext } from "@/hooks/useMarketContext";
 
 const NAV_ITEMS = [
   { to: "/overview", label: "Overview", index: "01", icon: LayoutGrid },
-  { to: "/confluence", label: "Confluence", index: "02", icon: Crosshair },
-  { to: "/market-analysis", label: "Market Analysis", index: "03", icon: CandlestickChart },
-  { to: "/signal-intelligence", label: "Signal Intelligence", index: "04", icon: Activity },
-  { to: "/risk-management", label: "Risk Management", index: "05", icon: ShieldCheck },
-  { to: "/paper-trading", label: "Paper Trading", index: "06", icon: Wallet },
-  { to: "/trade-journal", label: "Trade Journal", index: "07", icon: BookOpen },
+  { to: "/bias", label: "Bias", index: "02", icon: Compass },
+  { to: "/confluence", label: "Confluence", index: "03", icon: Crosshair },
+  { to: "/volume-map", label: "Volume Map", index: "04", icon: Layers },
+  { to: "/market-analysis", label: "Market Analysis", index: "05", icon: CandlestickChart },
+  { to: "/signal-intelligence", label: "Signal Intelligence", index: "06", icon: Activity },
+  { to: "/risk-management", label: "Risk Management", index: "07", icon: ShieldCheck },
+  { to: "/paper-trading", label: "Paper Trading", index: "08", icon: Wallet },
+  { to: "/trade-journal", label: "Trade Journal", index: "09", icon: BookOpen },
 ];
 
 export function AppShell() {

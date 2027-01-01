@@ -19,6 +19,7 @@ import type {
 } from "@/types/api";
 
 import type { ConfluenceResponse, ItemStatus, JournalResponse, Setup, Side } from "@/types/confluence";
+import type { BiasResponse, RecordResponse, VolumeMapResponse } from "@/types/bias";
 import type { RiskPlanResponse } from "@/types/risk";
 
 function buildQuery(params: Record<string, string | number | undefined | null>): string {
@@ -33,6 +34,12 @@ function buildQuery(params: Record<string, string | number | undefined | null>):
 }
 
 export const tradingApi = {
+  getBias: () => apiRequest<BiasResponse>("/api/v1/bias"),
+
+  getBiasRecord: (symbol: string) => apiRequest<RecordResponse>(`/api/v1/bias/record${buildQuery({ symbol })}`),
+
+  getVolumeMap: (params: { symbol?: string; timeframe: string }) => apiRequest<VolumeMapResponse>(`/api/v1/volume-map${buildQuery(params)}`),
+
   getConfluence: (params: { symbol?: string; stop_pips?: number }) =>
     apiRequest<ConfluenceResponse>(`/api/v1/confluence${buildQuery(params)}`),
 

@@ -12,4 +12,4 @@ $env:MARKET_DATA_PROVIDER = "mt5-live"
 Start-Process powershell -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8000"
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "npm.cmd run dev" -WorkingDirectory "$PSScriptRoot\frontend"
 Start-Sleep -Seconds 6
-Start-Process "http://localhost:5173/confluence"
+Start-Process "http://localhost:5173/bias"

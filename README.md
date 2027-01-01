@@ -458,3 +458,13 @@ On Windows, open MetaTrader 5, log in, then run `powershell -ExecutionPolicy Byp
 ## Risk Planner
 
 `/risk-management` gives the lot size for a stop, and simulates 10,000 months to show what a 1-in-20 bad month costs at each risk level. With MT5 connected it uses your broker's lot rules and account balance (read-only). It uses your typed win rate until the journal has 30 finished trades, then your own results. Trades are treated as independent, so several open trades on related pairs are riskier than shown.
+
+## Bias and Pair Scanner
+
+`/bias` covers the seven dollar majors. Four votes set the side: daily trend, dollar strength against the other majors, 1H structure, and the shift in the busiest price. A side needs a lead of two with at most one vote against. Three slower votes only change the strength: ten-week trend, interest rates and futures positions. High-impact news within 30 minutes means stand aside.
+
+Free sources, no keys: Forex Factory weekly feed (unofficial), FRED (US two-year), ECB (euro two-year), CFTC (futures positions). Copies are kept in `var/macro`. If one fails, its vote is neutral and the page says so.
+
+The past record replays each day at 07:00 UTC and compares the bias with the move to 17:00, using only data published by then. It measures direction, not profit. A factor that clearly hurt loses its vote.
+
+`/volume-map` shows volume at each price inside each candle, built from one-minute candles (tick volume on forex).
