@@ -48,7 +48,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
 
   const watchlist = useMemo(() => {
     if (provider?.exchange.startsWith("MT5")) {
-      return [...new Set([resolvedSymbol, "EUR/USD", "GBP/USD", "USD/JPY", "XAU/USD"])];
+      return [...new Set([resolvedSymbol, "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF", "USD/CAD", "AUD/USD", "NZD/USD", "XAU/USD"])];
     }
     const quote = resolvedSymbol.includes("/") ? resolvedSymbol.split("/")[1] : "USD";
     const basePairs = [`BTC/${quote}`, `ETH/${quote}`, `SOL/${quote}`, `AVAX/${quote}`];
