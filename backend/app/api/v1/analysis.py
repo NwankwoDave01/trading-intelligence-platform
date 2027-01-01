@@ -18,7 +18,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 import ccxt
 
-from backend.app.analysis.service import calculate_indicators, MIN_CANDLES
+from backend.app.analysis.service import _extract_ohlcv, calculate_indicators, MIN_CANDLES
+from backend.app.analysis.volume_flow import analyze_volume, order_flow_from_trades
 from backend.app.analysis.market_structure import calculate_market_structure
 from backend.app.analysis.market_structure.service import timeframe_to_milliseconds
 from backend.app.data.providers.base import BaseMarketDataProvider
@@ -234,3 +235,51 @@ def get_market_structure(
         timeframe=timeframe,
         **result,
     )
+
+
+@router.get("/volume", summary="Volume profile, VWAP, relative volume and estimated delta")
+def get_volume_analysis(
+    symbol: Optional[str] = Query(default=None),
+    timeframe: str = Query(default="1h"),
+    limit: int = Query(default=200, ge=_ANALYSIS_MIN_LIMIT, le=_ANALYSIS_MAX_LIMIT),
+    bins: int = Query(default=40, ge=10, le=200),
+    provider: BaseMarketDataProvider = Depends(get_active_provider),
+):
+    """Candle-based context. Delta here is an estimate; observations are not signals."""
+    target = symbol or provider.default_symbol
+    if timeframe not in provider.supported_timeframes:
+        raise HTTPException(400, f"Unsupported timeframe '{timeframe}' for {provider.name}.")
+    if limit > provider.max_candle_limit:
+        raise HTTPException(400, f"Requested limit {limit} exceeds maximum allowed of {provider.max_candle_limit} for {provider.name}.")
+    try:
+        candles = provider.get_candles(symbol=target, timeframe=timeframe, limit=limit)
+    except Exception as exc:
+        _handle_provider_exception(exc, provider.name)
+    try:
+        if candles and int(candles[-1]["timestamp"]) + timeframe_to_milliseconds(timeframe) > time.time_ns() // 1_000_000:
+            candles = candles[:-1]
+        _extract_ohlcv(candles)
+        result = analyze_volume(candles, bins)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"exchange": provider.name, "symbol": target, "timeframe": timeframe,
+            "volume_type": "tick" if provider.name == "MT5" else "traded", "delta_type": "estimated_from_candles", **result}
+
+
+@router.get("/order-flow", summary="True delta and CVD from recent trades")
+def get_order_flow(
+    symbol: Optional[str] = Query(default=None),
+    limit: int = Query(default=1000, ge=50, le=1000),
+    provider: BaseMarketDataProvider = Depends(get_active_provider),
+):
+    """Who is hitting the market, and is price responding? Exchange providers only."""
+    target = symbol or provider.default_symbol
+    try:
+        trades = provider.get_trades(symbol=target, limit=limit)
+    except Exception as exc:
+        _handle_provider_exception(exc, provider.name)
+    try:
+        result = order_flow_from_trades(trades)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"exchange": provider.name, "symbol": target, "delta_type": "aggressor_side", **result}

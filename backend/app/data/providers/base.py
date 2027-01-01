@@ -24,6 +24,9 @@ class BaseMarketDataProvider(ABC):
     consistent normalized contract across ticker and candle data.
     """
 
+    # None keeps the 1%-of-price zone distance; forex providers use ATRs instead.
+    zone_atr_multiple: Optional[float] = None
+
     @property
     @abstractmethod
     def name(self) -> str:
@@ -68,6 +71,20 @@ class BaseMarketDataProvider(ABC):
         Returns a list of normalized candle dictionaries.
         """
         pass
+
+    def get_trades(self, symbol: Optional[str] = None, limit: int = 1000) -> List[Dict[str, Any]]:
+        """Recent public trades with aggressor side. Providers without them say so."""
+        exchange = getattr(self, "exchange", None)
+        if exchange is None:
+            raise ProviderInvalidParameterError(
+                f"{self.name} has no trade-by-trade data, so true order flow is unavailable. "
+                "Use /analysis/volume for the candle-based estimate.", exchange=self.name)
+        target = self.validate_symbol(symbol)
+        try:
+            return [{key: t.get(key) for key in ("timestamp", "price", "amount", "side")}
+                    for t in (exchange.fetch_trades(target, limit=limit) or [])[-limit:]]
+        except Exception as e:
+            raise self.translate_ccxt_error(e, symbol=target) from e
 
     def get_metadata(self) -> Dict[str, Any]:
         """

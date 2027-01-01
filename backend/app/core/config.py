@@ -13,10 +13,14 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     VERSION: str = "0.2.0"
 
-    # Active market data provider: 'kraken' (default) or 'binance'
+    # Active market data provider: 'kraken' (default), 'binance' or 'mt5'
     DEFAULT_PROVIDER: str = Field(default="kraken", alias="DEFAULT_PROVIDER")
     MARKET_DATA_PROVIDER: Optional[str] = Field(default=None, alias="MARKET_DATA_PROVIDER")
     EXCHANGE_TIMEOUT_MS: int = 15000
+
+    # Provider 'mt5': folder of MetaTrader 5 CSV exports, and broker server time minus UTC
+    MT5_DATA_DIR: str = "data/mt5"
+    MT5_UTC_OFFSET_HOURS: float = 0
 
     @property
     def active_provider(self) -> str:
